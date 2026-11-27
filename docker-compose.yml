@@ -7,10 +7,12 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+      DASHBOARD_DB_PASSWORD: ${DASHBOARD_DB_PASSWORD}
     ports:
       - "5433:5432"   #PC port is 5433 instead of 5432 as I already have a postgres running
     volumes:
       - pgdata:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro   #db/init mounted, all files in docker-entrypoint-initdb.d (a folder) are then executed, ro is for read only
     networks:
       - sncf_net
     healthcheck:
@@ -37,6 +39,24 @@ services:
     networks:
       - sncf_net
     profiles: ["tools"]
+
+  dashboard:
+    build: ./dashboard
+    volumes:
+      - ./dashboard:/usr/app/streamlit
+    environment:
+      DASHBOARD_DB_HOST: sncf-db
+      DASHBOARD_DB_PORT: 5432
+      DASHBOARD_DB_NAME: ${POSTGRES_DB}
+      DASHBOARD_DB_USER: dashboard_ro
+      DASHBOARD_DB_PASSWORD: ${DASHBOARD_DB_PASSWORD}
+    ports:
+      - "8501:8501"
+    depends_on:
+      sncf-db:
+        condition: service_healthy
+    networks:
+      - sncf_net
 
 volumes:
   pgdata:
