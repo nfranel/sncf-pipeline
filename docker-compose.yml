@@ -12,7 +12,7 @@ services:
       - "5433:5432"   #PC port is 5433 instead of 5432 as I already have a postgres running
     volumes:
       - pgdata:/var/lib/postgresql
-      - ./db/init:/docker-entrypoint-initdb.d:ro   #db/init mounted, all files in docker-entrypoint-initdb.d (a folder) are then executed, ro is for read only
+      - ./db/init/01-create-dashboard-role.sh:/docker-entrypoint-initdb.d/01-create-dashboard-role.sh:ro   #file for creating the dashboard role is put as entrypoint ti be executed at the build, ro is for read only
       - ./db/migrations/init_scheme_001.sql:/docker-entrypoint-initdb.d/02-init_scheme_001.sql:ro
     networks:
       - sncf_net
