@@ -13,6 +13,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql
       - ./db/init:/docker-entrypoint-initdb.d:ro   #db/init mounted, all files in docker-entrypoint-initdb.d (a folder) are then executed, ro is for read only
+      - ./db/migrations/init_scheme_001.sql:/docker-entrypoint-initdb.d/02-init_scheme_001.sql:ro
     networks:
       - sncf_net
     healthcheck:
@@ -42,8 +43,8 @@ services:
 
   dashboard:
     build: ./dashboard
-    volumes:
-      - ./dashboard:/usr/app/streamlit
+    # volumes:
+      # - ./dashboard:/usr/app/streamlit
     environment:
       DASHBOARD_DB_HOST: sncf-db
       DASHBOARD_DB_PORT: 5432
