@@ -80,13 +80,13 @@ models:
         description: "Actual status of the disruption - active, future or past"
         data_tests: [not_null]
       - name: severity
-        description: "Severity of the disruption - trip modified, additional service, detour, reduced service, trip delayed, trip canceled"
+        description: "Severity of the disruption - trip modified, additional service, detour, reduced service, trip delayed, trip canceled, unknown effect"
         data_tests:
           - not_null
           - accepted_values: # The values handled
               arguments:
                 values: ["trip delayed", "additional service", "trip canceled",
-                         "reduced service", "trip modified", "detour"]
+                         "reduced service", "trip modified", "detour", "unknown effect"]
               config:
                 severity: warn
 

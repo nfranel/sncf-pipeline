@@ -68,6 +68,8 @@ models:
         description: "Daily number of passages that are impacted by a reduced service"
       - name: nb_passages_delayed
         description: "Daily number of passages that are delayed"
+      - name: nb_passages_unknown_effect
+        description: "Daily number of passages that with a disruption with an unknown effect"
       - name: nb_passages_realtime
         description: "Daily number of passages that are realtime updates"
       - name: nb_delay_over_5min

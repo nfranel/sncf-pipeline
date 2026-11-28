@@ -122,6 +122,9 @@ models:
       - name: is_delayed
         description: "True if the disruption is a delayed trip"
         data_tests: [not_null]
+      - name: is_unknown_effect
+        description: "True if the disruption is an unknown effect"
+        data_tests: [not_null]
       - name: is_station_declared
         description: "True if the station is listed among the stations of the disruption"
         data_tests: [not_null]
@@ -148,9 +151,9 @@ models:
           arguments:
             expression: "not is_canceled or is_disrupted"
       - dbt_utils.expression_is_true:
-          description: "Makes sure that all is_modified, is_detour, is_reduced_service, is_delayed cannot be false at the same time while is_disrupted is true (due to their construction)"
+          description: "Makes sure that all is_modified, is_detour, is_reduced_service, is_delayed, is_unknown_effect cannot be false at the same time while is_disrupted is true (due to their construction)"
           arguments:
-            expression: "not (is_modified or is_detour or is_reduced_service or is_delayed) or is_disrupted"
+            expression: "not (is_modified or is_detour or is_reduced_service or is_delayed or is_unknown_effect) or is_disrupted"
       - dbt_utils.expression_is_true:
           description: "A passage that do not have a realtime update must have a delay = 0 or must be null (based on data at the time of the creation of the marts)"
           arguments:
@@ -181,6 +184,9 @@ models:
         data_tests: [not_null]
       - name: is_delayed
         description: "True if the trip is delayed"
+        data_tests: [not_null]
+      - name: is_unknown_effect
+        description: "True if the trip is impacted by an unknown effect"
         data_tests: [not_null]
       - name: has_trip_disruption
         description: "True if an effective disruption affects the passage through its trip"

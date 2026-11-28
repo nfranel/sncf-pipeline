@@ -39,6 +39,7 @@ flagged as (
     (d.severity = 'detour') as is_detour,
     (d.severity = 'reduced service') as is_reduced_service,
     (d.severity = 'trip delayed') as is_delayed,    
+    (d.severity = 'unknown effect') as is_unknown_effect,    
     exists (
       select 1 from {{ ref('stg_disrupted_stations') }} as ds
       where ds.disruption_id = m.disruption_id and ds.station_id = m.station_id

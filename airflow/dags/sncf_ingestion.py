@@ -2,7 +2,7 @@
 
 # imports
 from ingestion.periodic_ingestion import run_ingest_disruptions, run_ingest_flux
-from ingestion.populate_permanent import run_ingest_permanent_tables
+from ingestion.populate_permanent import run_ingest_permanent_tables, reference_tables_empty
 from datetime import datetime
 from airflow.sdk import dag, task
 
@@ -47,6 +47,11 @@ def perma_tables_dag():
      tags=ingestion_tag)
 def ingestion_dag():
     @task(pool="navitia_api")
+    def ensure_reference_tables():
+        if reference_tables_empty():
+            return run_ingest_permanent_tables()
+
+    @task(pool="navitia_api")
     def ingest_disruptions():
         return run_ingest_disruptions()
 
@@ -54,7 +59,7 @@ def ingestion_dag():
     def ingest_flux():
         return run_ingest_flux()
 
-    ingest_disruptions() >> ingest_flux()
+    ensure_reference_tables() >> ingest_disruptions() >> ingest_flux()
 
 perma_tables_dag()
 ingestion_dag()

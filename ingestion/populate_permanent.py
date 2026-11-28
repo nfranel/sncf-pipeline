@@ -45,3 +45,9 @@ def run_ingest_permanent_tables():
     logger.info(f"Number of requests done for one execution of the permanent tables ingestion : {igf.request_count - init_n_req}")
     return igf.request_count - init_n_req
 
+def reference_tables_empty():
+    with contextlib.closing(get_db_connection()) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT EXISTS (SELECT 1 FROM stations)")
+            has_rows = cur.fetchone()[0]
+    return not has_rows
