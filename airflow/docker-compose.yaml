@@ -94,7 +94,7 @@ x-airflow-common:
       condition: service_healthy
     postgres:
       condition: service_healthy
-
+    
 services:
   postgres:
     image: postgres:16
@@ -304,6 +304,14 @@ services:
       _AIRFLOW_WWW_USER_PASSWORD: ${_AIRFLOW_WWW_USER_PASSWORD:-airflow}
       _PIP_ADDITIONAL_REQUIREMENTS: ''
     user: "0:0"
+
+  airflow-pools-init:
+    <<: *airflow-common
+    command: airflow pools set navitia_api 1 "Appels API Navitia"
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    restart: "no"
 
   airflow-cli:
     <<: *airflow-common
