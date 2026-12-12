@@ -13,12 +13,15 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: >-
-              nb_delay_over_120min <= nb_delay_over_60min and nb_delay_over_60min <= nb_delay_over_30min
-              and nb_delay_over_30min <= nb_delay_over_10min and nb_delay_over_10min <= nb_delay_over_5min
-              and nb_delay_over_5min <= nb_delay_obs and nb_delay_obs <= nb_passages
+              nb_passages_delay_obs_over_120min <= nb_passages_delay_obs_over_60min and nb_passages_delay_obs_over_60min <= nb_passages_delay_obs_over_30min
+              and nb_passages_delay_obs_over_30min <= nb_passages_delay_obs_over_10min and nb_passages_delay_obs_over_10min <= nb_passages_delay_obs_over_5min
+              and nb_passages_delay_obs_over_5min <= nb_passages_delay_obs and nb_passages_delay_obs <= nb_passages
       - dbt_utils.expression_is_true:
+          description: "An hypothesis is that all passages that have an observed delay > 0 are also realtime updates, according to the sample used to test the pipeline. This test returns a warning if this hypothesis is not verified."
           arguments:
-            expression: "nb_passages_disrupted_realtime <= nb_passages_disrupted"
+            expression: "nb_passages_delay_obs = nb_passages_delay_obs_realtime"
+          config:
+            severity: warn
     columns:
       - name: service_date
         description: "Date at which the passages are aggregated"
@@ -72,41 +75,22 @@ models:
         description: "Daily number of passages that with a disruption with an unknown effect"
       - name: nb_passages_realtime
         description: "Daily number of passages that are realtime updates"
-      - name: nb_delay_over_5min
-        description: "Daily number of passages for which the delay is > 5min"
-      - name: nb_delay_over_10min
-        description: "Daily number of passages for which the delay is > 10min"
-      - name: nb_delay_over_30min
-        description: "Daily number of passages for which the delay is > 30min"
-      - name: nb_delay_over_60min
-        description: "Daily number of passages for which the delay is > 60min"
-      - name: nb_delay_over_120min
-        description: "Daily number of passages for which the delay is > 120min"
-      - name: nb_delay_obs
-        description: "Daily number of passages for which the delay is not null"
-      - name: sum_late_min
-        description: "Sum of the positive delay times (late passages only) each day"
-      - name: nb_delay_disrupted
-        description: "Daily number of disrupted passages for which the delay is not null"
-      - name: sum_late_min_disrupted
-        description: "Sum of the positive delay times (late passages only) each day for disrupted passages"
-      - name: nb_delay_realtime
-        description: "Daily number of realtime updated passages for which the delay is not null"
-      - name: nb_early_realtime
-        description: "Daily number of realtime updated passages for which the delay is < 0"
-      - name: nb_on_time_realtime
-        description: "Daily number of realtime updated passages for which the delay is = 0"
-      - name: nb_late_realtime
-        description: "Daily number of realtime updated passages for which the delay is > 0"
-      - name: sum_late_min_realtime
-        description: "Sum of the positive delay times (late passages only) each day for realtime updated passages"
-      - name: nb_passages_disrupted_realtime
-        description: "Daily number of disrupted realtime updated passages"
-      - name: nb_delay_obs_disrupted_realtime
-        description: "Daily number of disrupted realtime updated passages that are not cancelled and for which the delay_min is not null"
-      - name: sum_late_min_disrupted_realtime
-        description: "Sum of the positive delay times of disrupted realtime updated passages that are not cancelled"
-
+      - name: nb_passages_delay_obs_realtime
+        description: "Daily number of passages that are realtime updates and for which there is a delay observed : delay_min > 0"
+      - name: nb_passages_delay_obs
+        description: "Daily number of passages for which there is a delay observed : delay_min > 0"
+      - name: nb_passages_delay_obs_over_5min
+        description: "Daily number of passages for which the delay is >= 5min"
+      - name: nb_passages_delay_obs_over_10min
+        description: "Daily number of passages for which the delay is >= 10min"
+      - name: nb_passages_delay_obs_over_30min
+        description: "Daily number of passages for which the delay is >= 30min"
+      - name: nb_passages_delay_obs_over_60min
+        description: "Daily number of passages for which the delay is >= 60min"
+      - name: nb_passages_delay_obs_over_120min
+        description: "Daily number of passages for which the delay is >= 120min"
+      - name: sum_delay_passages_delay_obs
+        description: "Sum of all the strictly positive delay for passages that are not canceled"
 
   - name: mart_disruption_daily
     description: "Mart for obtaining daily information about disruptions per disruption severity, embedded type and status. Only disruptions impacting at least one of the passages collected are listed. A perturbation with two embedded types will appear for each type. The additional services are never effectives, as considered like new passages instead of actual disruptions. "
