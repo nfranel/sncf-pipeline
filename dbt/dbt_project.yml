@@ -14,4 +14,4 @@ models:
     marts:
       +materialized: table
       +grants:
-        select: ['dashboard_ro']
+        select: ['dashboard_ro', 'api_reader']

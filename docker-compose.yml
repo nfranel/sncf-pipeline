@@ -8,12 +8,14 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
       DASHBOARD_DB_PASSWORD: ${DASHBOARD_DB_PASSWORD}
+      API_DB_PASSWORD: ${API_DB_PASSWORD}
     ports:
       - "5433:5432"   #PC port is 5433 instead of 5432 as I already have a postgres running
     volumes:
       - pgdata:/var/lib/postgresql
       - ./db/init/01-create-dashboard-role.sh:/docker-entrypoint-initdb.d/01-create-dashboard-role.sh:ro   #file for creating the dashboard role is put as entrypoint ti be executed at the build, ro is for read only
-      - ./db/migrations/init_scheme_001.sql:/docker-entrypoint-initdb.d/02-init_scheme_001.sql:ro
+      - ./db/init/02-create-api-reader-role.sh:/docker-entrypoint-initdb.d/02-create-api-reader-role.sh:ro   #file for creating the api reader role needed for the webapp access
+      - ./db/migrations/init_scheme_001.sql:/docker-entrypoint-initdb.d/03-init_scheme_001.sql:ro
     networks:
       - sncf_net
     healthcheck:
